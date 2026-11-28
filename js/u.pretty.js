@@ -54,27 +54,27 @@
 			c = !1,
 			l = 0,
 			d = 0,
-			u = 0;
-		async function f(f, m = {}, p = !0) {
+			f = 0;
+		async function u(u, m = {}, p = !0) {
 			try {
 				if (!r.enabled || c || r.disabled() || o.length >= 20) return;
 				const h = Date.now();
 				if (h < l) return;
 				const y = Math.floor(h / 6e4);
-				if ((d !== y && ((d = y), (u = 0)), u >= 20)) return;
-				if (f && "object" == typeof f) {
-					if (h - (i.get(f) || 0) < 1e3) return;
-					i.set(f, h);
+				if ((d !== y && ((d = y), (f = 0)), f >= 20)) return;
+				if (u && "object" == typeof u) {
+					if (h - (i.get(u) || 0) < 1e3) return;
+					i.set(u, h);
 				}
-				u++;
+				f++;
 				const g = r.context(),
 					b = r.cache(),
-					v = f && "object" == typeof f ? f : null,
+					v = u && "object" == typeof u ? u : null,
 					w =
 						"string" == typeof v?.message
 							? v.message
-							: "string" == typeof f
-								? f
+							: "string" == typeof u
+								? u
 								: "Non-Error exception",
 					T = {
 						version: 1,
@@ -172,7 +172,7 @@
 			r.enabled &&
 				(window.addEventListener("error", (e) => {
 					e.message &&
-						f(
+						u(
 							e.error || {
 								name: "Error",
 								message: e.message,
@@ -185,9 +185,9 @@
 						);
 				}),
 				window.addEventListener("unhandledrejection", (e) => {
-					f(e.reason, {}, !1);
+					u(e.reason, {}, !1);
 				})),
-			{ captureException: (e, t) => f(e, t) }
+			{ captureException: (e, t) => u(e, t) }
 		);
 	}
 	((e) => {
@@ -198,11 +198,11 @@
 				document: c,
 				history: l,
 				top: d,
-				doNotTrack: u,
+				doNotTrack: f,
 			} = e,
-			{ currentScript: f, referrer: m } = c,
+			{ currentScript: u, referrer: m } = c,
 			p = e.umamiConfig || {};
-		if (!f && !p.websiteId) return;
+		if (!u && !p.websiteId) return;
 		const { hostname: h, href: y, origin: g } = s;
 		let b;
 		try {
@@ -211,7 +211,7 @@
 		const v = "data-",
 			w = "false",
 			T = "true",
-			S = f ? f.getAttribute.bind(f) : () => null,
+			S = u ? u.getAttribute.bind(u) : () => null,
 			k = (e) => {
 				const t = S(`${v}${e}`);
 				if (null != t) return t;
@@ -223,18 +223,18 @@
 						? n.join(",")
 						: String(n);
 			},
-			$ = () => {
+			E = () => {
 				const t = k("before-send"),
 					n = t ? e[t] : p.beforeSend;
 				return "function" == typeof n ? n : void 0;
 			},
-			x = k("website-id"),
-			E = k("host-url"),
+			$ = k("website-id"),
+			x = k("host-url"),
 			j = k("distinct-id") || void 0,
 			M = k("tag") || void 0,
 			I = k("salt") || void 0,
-			U = k("salt-rotation"),
-			L = k("auto-track") !== w,
+			L = k("salt-rotation"),
+			U = k("auto-track") !== w,
 			O = k("do-not-track") === T,
 			A = k("exclude-search") === T,
 			D = k("exclude-hash") === T,
@@ -243,7 +243,7 @@
 			R = k("performance") === T,
 			P = k("auto-pageview") !== w,
 			z = C.split(",").map((e) => e.trim()),
-			_ = `${(E || "https://gateway.umami.is").replace(/\/$/, "")}/api/send`,
+			_ = `${(x || "https://gateway.umami.is").replace(/\/$/, "")}/api/send`,
 			J = `${t}x${n}`,
 			K = /data-umami-event-([\w-_]+)/,
 			W = `${v}umami-event`,
@@ -259,53 +259,107 @@
 			},
 			q = () => {
 				if (I) return I;
-				const e = { hourly: 13, daily: 10, weekly: 10, monthly: 7 }[U];
+				const e = { hourly: 13, daily: 10, weekly: 10, monthly: 7 }[L];
 				if (!e) return;
 				const t = new Date();
 				return (
-					"weekly" === U && t.setUTCDate(t.getUTCDate() - t.getUTCDay()),
+					"weekly" === L && t.setUTCDate(t.getUTCDate() - t.getUTCDay()),
 					t.toISOString().slice(0, e)
 				);
 			},
 			F = () => {
 				return {
-					website: x,
+					website: $,
 					screen: J,
 					language: a,
 					title: c.title,
 					hostname: h,
-					url: ae,
+					url: oe,
 					referrer:
-						((e = re),
+						((e = se),
 						e === g || e?.startsWith(`${g}/`) ? e.slice(g.length) : e),
 					tag: M,
-					id: se || void 0,
+					id: de || void 0,
 					salt: q(),
 				};
 				var e;
 			},
-			G = (e, t, n) => {
-				n &&
-					("function" == typeof ne && ne(),
-					(re = ae),
-					(ae = V(n)),
-					ae !== re && P && setTimeout(Y, B));
+			G = (e) => {
+				if (!e) return;
+				const t = V(e);
+				t !== oe &&
+					("function" == typeof ie && ie(),
+					(se = oe),
+					(oe = t),
+					P && setTimeout(te, B));
 			},
-			H = () =>
-				oe ||
-				!x ||
+			H = (e, t, n) => G(n),
+			Q = () => {
+				const t = V(e.location.href);
+				t.split("#")[0] !== oe.split("#")[0] && G(t);
+			},
+			X = () => {
+				c.addEventListener(
+					"click",
+					(e) => {
+						const t = e.target;
+						if (!t || "function" != typeof t.closest) return;
+						const n = t.closest(`[${W}]`);
+						if (!n) return;
+						return (async (e, t) => {
+							const n = e.getAttribute(W);
+							if (n) {
+								const a = {};
+								return (
+									e.getAttributeNames().forEach((t) => {
+										const n = t.match(K);
+										n && (a[n[1]] = e.getAttribute(t));
+									}),
+									Z({ ...F(), name: n, data: a }, "event", t)
+								);
+							}
+						})(n, (t) => {
+							if ("A" !== n.tagName || !n.href) return;
+							const { href: a, target: r } = n;
+							if (
+								"_blank" === r ||
+								e.ctrlKey ||
+								e.shiftKey ||
+								e.metaKey ||
+								1 === e.button
+							)
+								return;
+							e.preventDefault();
+							const i = () =>
+								setTimeout(() => {
+									("_top" === r ? d.location : s).href = a;
+								});
+							t.then(i, i);
+						});
+					},
+					!0,
+				);
+			},
+			Y = () =>
+				le ||
+				!$ ||
 				b?.getItem("umami.disabled") ||
 				("umami.disabled" === e.name && d !== e) ||
 				(C && !z.includes(h)) ||
 				(O &&
 					(() => {
-						const e = u || i || o;
+						const e = f || i || o;
 						return 1 === e || "1" === e || "yes" === e;
 					})()),
-			Q = async (e, t = "event") => {
-				if (H()) return;
-				const n = $();
-				if (("function" == typeof n && (e = await Promise.resolve(n(t, e))), e))
+			Z = async (e, t = "event", n) => {
+				if (Y()) return;
+				const a = E();
+				if ("function" == typeof a) {
+					const r = a(t, e);
+					("function" == typeof r?.then && n?.(Promise.resolve(r)),
+						(e = await r));
+				}
+				if (e)
 					try {
 						const n = await fetch(_, {
 								keepalive: !0,
@@ -313,77 +367,37 @@
 								body: JSON.stringify({ type: t, payload: e }),
 								headers: {
 									"Content-Type": "application/json",
-									"x-umami-website-id": x,
+									"x-umami-website-id": $,
 									"x-umami-hostname": h,
-									...(void 0 !== te && { "x-umami-cache": te }),
+									...(void 0 !== re && { "x-umami-cache": re }),
 								},
 								credentials: N,
 							}),
 							a = await n.json();
-						a && ((oe = !!a.disabled), (te = a.cache));
+						a && ((le = !!a.disabled), (re = a.cache));
 					} catch {}
 			},
-			X = () => {
-				ie ||
-					((ie = !0),
-					P && Y(),
+			ee = () => {
+				ce ||
+					((ce = !0),
+					P && te(),
 					(() => {
-						const e = (e, t, n) => {
+						const t = (e, t, n) => {
 							const a = e[t];
 							return (...t) => {
 								const r = a.apply(e, t);
 								return (n.apply(null, t), r);
 							};
 						};
-						((l.pushState = e(l, "pushState", G)),
-							(l.replaceState = e(l, "replaceState", G)));
+						((l.pushState = t(l, "pushState", H)),
+							(l.replaceState = t(l, "replaceState", H)),
+							e.addEventListener("popstate", Q));
 					})(),
-					(() => {
-						const e = async (e) => {
-							const t = e.getAttribute(W);
-							if (t) {
-								const n = {};
-								return (
-									e.getAttributeNames().forEach((t) => {
-										const a = t.match(K);
-										a && (n[a[1]] = e.getAttribute(t));
-									}),
-									Y(t, n)
-								);
-							}
-						};
-						c.addEventListener(
-							"click",
-							(t) => {
-								const n = t.target;
-								if (!n || "function" != typeof n.closest) return;
-								const a = n.closest(`[${W}]`);
-								if (a) {
-									if ("A" === a.tagName && a.href) {
-										const { href: n, target: r } = a,
-											i =
-												"_blank" === r ||
-												t.ctrlKey ||
-												t.shiftKey ||
-												t.metaKey ||
-												(t.button && 1 === t.button);
-										return (
-											i || t.preventDefault(),
-											e(a).finally(() => {
-												i || (("_top" === r ? d.location : s).href = n);
-											})
-										);
-									}
-									return e(a);
-								}
-							},
-							!0,
-						);
-					})(),
-					R && ee());
+					X(),
+					R && ae());
 			},
-			Y = (e, t) =>
-				Q(
+			te = (e, t) =>
+				Z(
 					"string" == typeof e
 						? { ...F(), name: e, data: t }
 						: "object" == typeof e
@@ -392,14 +406,14 @@
 								? e(F())
 								: F(),
 				),
-			Z = (e, t) => {
+			ne = (e, t) => {
 				const n = "string" == typeof e ? e : e.id;
 				return (
-					void 0 !== n && (se = n),
-					Q({ ...F(), data: "object" == typeof e ? e : t }, "identify")
+					void 0 !== n && (de = n),
+					Z({ ...F(), data: "object" == typeof e ? e : t }, "identify")
 				);
 			},
-			ee = () => {
+			ae = () => {
 				const t = {};
 				let n,
 					a = !1,
@@ -442,18 +456,18 @@
 					d("largest-contentful-paint", (e) => {
 						r && e.startTime < l && (t.lcp = Math.max(e.startTime - i, 0));
 					}));
-				let u = 0,
-					f = [];
+				let f = 0,
+					u = [];
 				d("layout-shift", (e) => {
 					if (!e.hadRecentInput) {
-						const n = f[f.length - 1],
-							a = f[0];
+						const n = u[u.length - 1],
+							a = u[0];
 						(n &&
 						e.startTime - n.startTime - n.duration < 1e3 &&
 						e.startTime - a.startTime < 5e3
-							? ((u += e.value), f.push(e))
-							: ((u = e.value), (f = [e])),
-							u > (t.cls || 0) && (t.cls = u));
+							? ((f += e.value), u.push(e))
+							: ((f = e.value), (u = [e])),
+							f > (t.cls || 0) && (t.cls = f));
 					}
 				});
 				let m,
@@ -510,9 +524,9 @@
 						(t.duration = Math.round(performance.now() - o)),
 						(a = !0),
 						n && clearTimeout(n),
-						Q({ ...F(), ...t }, "performance"));
+						Z({ ...F(), ...t }, "performance"));
 				};
-				((ne = () => {
+				((ie = () => {
 					(y(),
 						(r = !1),
 						Object.keys(t).forEach((e) => {
@@ -520,8 +534,8 @@
 						}),
 						(i = 0),
 						(o = performance.now()),
-						(u = 0),
-						(f = []),
+						(f = 0),
+						(u = []),
 						(p = {}),
 						(a = !1),
 						n && clearTimeout(n),
@@ -536,42 +550,42 @@
 					c.addEventListener("prerenderingchange", g, !0),
 					e.addEventListener("pagehide", y));
 			};
-		let te,
-			ne,
-			ae = V(y),
-			re = V(m),
-			ie = !1,
-			oe = !1,
-			se = j;
+		let re,
+			ie,
+			oe = V(y),
+			se = V(m),
+			ce = !1,
+			le = !1,
+			de = j;
 		if (!e.umami) {
 			const t = r({
 				endpoint: _,
 				enabled: k("errors") === T,
-				disabled: () => !!H(),
+				disabled: () => !!Y(),
 				context: F,
-				cache: () => te,
+				cache: () => re,
 				updateCache: (e) => {
-					te = e;
+					re = e;
 				},
 				release: k("release") || "",
 				environment: k("environment") || "production",
 				beforeSend: async (e) => {
-					const t = $();
+					const t = E();
 					return "function" == typeof t ? t("error", e) : e;
 				},
 			});
 			e.umami = {
-				track: Y,
-				identify: Z,
-				getSession: () => ({ cache: te, website: x }),
+				track: te,
+				identify: ne,
+				getSession: () => ({ cache: re, website: $ }),
 				...t,
 			};
 		}
-		(j && Z(j),
-			L &&
-				!H() &&
+		(j && ne(j),
+			U &&
+				!Y() &&
 				("complete" === c.readyState
-					? X()
-					: c.addEventListener("readystatechange", X, !0)));
+					? ee()
+					: c.addEventListener("readystatechange", ee, !0)));
 	})(window);
 })();
